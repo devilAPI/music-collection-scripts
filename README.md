@@ -20,7 +20,7 @@ Bash & Python scripts to download liked/saved music from Spotify, SoundCloud, an
 Set `SPOTIFY_DOWNLOADER` in `.env`:
 
 - `sunnify` (default): downloads from YouTube/YouTube Music via [Sunnify](https://github.com/AlirezaF80/Sunnify) and tags the result (Opus output, handled by `sunnify-opus.py`).
-- `soulseek`: downloads from Soulseek via [slsk-batchdl](https://github.com/fiso64/slsk-batchdl) (`sldl`). Prefers best quality by default (`SLSKD_PREF_FORMAT=flac,wav,alac,aiff`) and falls back to other available formats.
+- `soulseek`: downloads from Soulseek via [slsk-batchdl](https://github.com/fiso64/slsk-batchdl) (`sldl`). Prefers lossless by default (`SLSKD_PREF_FORMAT=flac,wav,alac,aiff` as a soft ranking preference) and still falls back to lossy formats (`mp3`, `opus`, `m4a`, `ogg`, ...) when no lossless version exists. Do not use `--format` in `SLSKD_EXTRA_ARGS` if you want lossy fallback; `--format` is a hard filter.
 
 When using `soulseek`, the script first runs `match_library.py` to scan your existing music library (default: `OUTPUT_FOLDER`) and match existing files by title, artist and duration. Matched Spotify track IDs are added to `spotify_likes.archive`, so those tracks are skipped entirely before `sldl` is called. It also passes `--skip-music-dir` to `sldl` as a secondary fallback (set `SLSKD_SKIP_MUSIC_DIR=none` to disable).
 
@@ -84,7 +84,7 @@ SPOTIFY_PLAYLIST_NAME="Liked Songs (Mirror)"
 # Soulseek (slsk-batchdl/sldl) - only for SPOTIFY_DOWNLOADER=soulseek
 SLSKD_USER=""
 SLSKD_PASS=""
-SLSKD_PREF_FORMAT="flac,wav,alac,aiff"   # preferred formats (best quality first)
+SLSKD_PREF_FORMAT="flac,wav,alac,aiff"   # soft pref: lossless first, lossy fallback still allowed
 SPOTIFY_SOULSEEK_DIR=""                  # auto: existing Spotify/flac/<playlist>, else Spotify/soulseek
 SLSKD_SKIP_MUSIC_DIR=""                  # defaults to OUTPUT_FOLDER; set to "none" to disable
 SLSKD_EXTRA_ARGS=""                      # optional extra args passed to sldl
@@ -122,6 +122,17 @@ SFTP_PORT=22
 | `fix_covers.py` | Crops wide cover art in .opus files to square |
 | `build-url.sh` | Prints the Spotify OAuth authorization URL |
 | `refresh-token.sh` | Exchanges a Spotify auth code for a refresh token |
+| `tests/test_match_library.py` | Tests for library matching using synthetic FLAC/Opus files |
+
+## Tests
+
+Run the matcher tests with:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+The tests generate small fake FLAC files with `ffmpeg` when available (otherwise minimal placeholder files) and mock `mutagen` metadata, so they run without Spotify/Soulseek credentials.
 
 ## License
 

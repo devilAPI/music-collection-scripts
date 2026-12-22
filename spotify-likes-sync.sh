@@ -241,6 +241,7 @@ for u in "${LIKED_URIS[@]}"; do
       --path "$OUT_DIR"
       --user "$SLSKD_USER"
       --pass "$SLSKD_PASS"
+      # Soft preference: prefer lossless when available, still allow lossy fallback.
       --pref-format "${SLSKD_PREF_FORMAT:-flac,wav,alac,aiff}"
       --skip-existing
     )
